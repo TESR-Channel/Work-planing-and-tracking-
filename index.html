@@ -655,6 +655,13 @@ button.lstat{cursor:pointer;transition:filter .15s,transform .15s}button.lstat:h
 #tplpop .tp .t{flex:1;min-width:0}#tplpop .tp .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tplpop .tp .t small{color:var(--mut);font-size:11px}
 #tplpop .empty{padding:12px 6px;color:var(--mut);font-size:13px;line-height:1.5}
+/* v3.21 การ์ดไม่หดทับกัน: คอลัมน์ยาวให้เลื่อนลงแทนการบีบการ์ด */
+.cards{gap:10px;padding:8px 8px 10px}
+.cards>.card,.cards>*{flex-shrink:0}
+.card{min-height:fit-content}
+.card .ctitle,.card h4,.card .title{overflow-wrap:anywhere;word-break:break-word}
+.trkstrip{flex-wrap:wrap;row-gap:4px}
+.trkstrip b{white-space:normal;text-align:left;flex:1 1 120px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 @media (max-width:700px){
@@ -725,7 +732,7 @@ const T = { mrows:'tb_members', boards:'tb_boards', lists:'tb_lists', cards:'tb_
 const KEYS = Object.keys(T);
 const LS_DATA='tesrboard_demo_v2', LS_CFG='tesrboard_cfg', LS_SES='tesrboard_session', LS_BOARD='tesrboard_board', LS_THEME='tesrboard_theme';
 const PALETTE=['#d71f33','#d4a72c','#2fbf71','#3b82f6','#a855f7','#ec4899','#14b8a6','#f97316','#64748b','#84cc16'];
-const APP_VER='v3.20'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
+const APP_VER='v3.21'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
 const PRIO={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วนมาก'};
 /* 🚚 ลิงก์ติดตามสำหรับลูกค้า (หน้า track.html) — ต้องตรงกับ TRK_DOCS ใน Code.gs */
 const TRK_UNITS={shop:'TESR Shop',academy:'TESR Academy',logistics:'TESR Logistics'};
