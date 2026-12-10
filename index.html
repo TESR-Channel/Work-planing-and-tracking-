@@ -385,6 +385,8 @@ th{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:1px;background:
 .ostep .on2{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;background:var(--bg2);border:1px solid var(--edge)}
 .ostep.on .on2{background:var(--ok);color:#fff;border-color:var(--ok)}.onext{font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:0 8px}
 .oins{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 28px}.oins input{flex:1 1 200px;min-width:0}
+.onil{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;margin:0}.omore .onil{flex:1 1 calc(100% - 46px)}
+.onil span{flex:none;font-size:12px;font-weight:600;color:var(--gold);white-space:nowrap}.onil input{flex:1 1 auto;min-width:0;border-style:dashed}
 .omore .oins select{flex:0 0 auto;max-width:170px}.omore .oins input{flex:1 1 220px}.omore .omadd{margin:6px 0 0 28px;border-style:dashed}
 .ometa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 28px}.ometa select{max-width:130px;font-size:12px;padding:2px 4px}
 .onote{margin:6px 0 0 28px;font-size:13px;color:var(--gold);word-break:break-word}.ostep>.muted{margin:4px 0 0 28px;font-size:12px}
@@ -732,7 +734,7 @@ const T = { mrows:'tb_members', boards:'tb_boards', lists:'tb_lists', cards:'tb_
 const KEYS = Object.keys(T);
 const LS_DATA='tesrboard_demo_v2', LS_CFG='tesrboard_cfg', LS_SES='tesrboard_session', LS_BOARD='tesrboard_board', LS_THEME='tesrboard_theme';
 const PALETTE=['#d71f33','#d4a72c','#2fbf71','#3b82f6','#a855f7','#ec4899','#14b8a6','#f97316','#64748b','#84cc16'];
-const APP_VER='v3.22'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
+const APP_VER='v3.23'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
 const PRIO={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วนมาก'};
 /* 🚚 ลิงก์ติดตามสำหรับลูกค้า (หน้า track.html) — ต้องตรงกับ TRK_DOCS ใน Code.gs */
 const TRK_UNITS={shop:'TESR Shop',academy:'TESR Academy',logistics:'TESR Logistics'};
@@ -1082,8 +1084,8 @@ const OS={
   bill:['bill','ออกเอกสารวางบิล',[['docs.inv','ลิงก์ใบวางบิล / ใบแจ้งหนี้'],['docs.tax','ลิงก์ใบกำกับภาษี / ใบส่งสินค้า'],['docs.rcpt','ลิงก์ใบเสร็จรับเงิน']]],
   pay:['pay','รับชำระเงิน (ตรวจสลิปแล้ว)',[]],
   tax:['tax','ออกใบกำกับภาษี / ใบเสร็จรับเงิน',[['docs.tax','ลิงก์ใบกำกับภาษี FlowAccount'],['docs.rcpt','ลิงก์ใบเสร็จรับเงิน FlowAccount']]],
-  ship:['ship','จัดส่ง + เลขพัสดุ (Tracking)',[['ship.carrier','ขนส่ง EMS / Flash / Kerry'],['ship.no','เลขพัสดุ'],['ship.url','ลิงก์ติดตามพัสดุ https://']]],
-  evi:['evi','หลักฐานการส่งมอบ (รูป / วิดีโอ)',[['inv','เลข INV · ดึงจากแอป Handover'],['evidence','หรือวางลิงก์ Drive เอง']]],
+  ship:['ship','จัดส่ง + เลขพัสดุ (Tracking)',[['ship.carrier','ขนส่ง EMS / Flash / Kerry'],['ship.no','เลขพัสดุ'],['ship.url','ลิงก์ติดตามพัสดุ https://'],['ship.note','หมายเหตุที่ลูกค้าเห็น เช่น ตัวสินค้า / Demo / อุปกรณ์เสริม']]],
+  evi:['evi','หลักฐานการส่งมอบ (รูป / วิดีโอ)',[['inv','เลข INV · ดึงจากแอป Handover'],['evidence','หรือวางลิงก์ Drive เอง'],['eviNote','หมายเหตุที่ลูกค้าเห็น เช่น ตัวสินค้า / Demo']]],
   class:['class','ยืนยันวัน / รายละเอียดการเรียน',[['classInfo','เช่น เรียนสด 2 วัน ที่ TESR นนทบุรี 09:00–17:00']]],
   guide:['guide','ส่งคู่มือเตรียมตัวก่อนเรียน',[['docs.guide','วางลิงก์คู่มือ']]]};
 const ORDER_FLOW={   // ลำดับขั้นตามหน่วยธุรกิจ · เครดิต = ส่งของก่อน เก็บเงินทีหลัง
@@ -1121,14 +1123,14 @@ function orderHTML(c){
     ${crOK?`<label class="ocredit">เงื่อนไขชำระเงิน<select data-trk="credit"><option value="" ${t.credit?'':'selected'}>💵 ชำระก่อนส่งของ</option><option value="1" ${t.credit?'selected':''}>🧾 ลูกค้าเครดิต (เก็บเงินทีหลัง)</option></select></label>`:''}
     <div class="prog sm"><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>
     ${cl.items.map((it,ix)=>{const st=ostep(c,it.k), ins=st?st[2]:[], due=it.done?'done':!it.due?'':(new Date(it.due+'T00:00:00')<today()?'late':(new Date(it.due+'T00:00:00')-today())/DAY<=2?'soon':'ok');
-      const open=ui.oOpen?.[it.id]??(it===nextIt), val=ins.map(([k])=>String(getP(t,k)||'').trim()).find(Boolean)||'';
+      const open=ui.oOpen?.[it.id]??(it===nextIt), val=ins.filter(([k])=>!/(^|\.)(note|eviNote)$/.test(k)).map(([k])=>String(getP(t,k)||'').trim()).find(Boolean)||'';
       const pay=it.k==='pay'?(()=>{const ps=(S.payments||[]).filter(x=>x.card_id===c.id),ok=ps.filter(x=>x.status==='ok').length,pe=ps.filter(x=>(x.status||'pending')==='pending').length;
         return ok?`✓ ยืนยันรับเงินแล้ว ${ok} รายการ`:pe?`💳 มีสลิปรอตรวจ ${pe} รายการ — ตรวจแล้วกด ✓ ยืนยัน หรือ ✕ ไม่ถูกต้อง`:'ยังไม่มีสลิป · ลูกค้าแนบเองจากหน้าติดตามได้ หรือกดแนบสลิปตรงนี้'})():'';
       const sub=[it.done&&it.by?`✓ ${esc(nm(it.by))}${it.auto?' · อัตโนมัติ':''}`:'', val&&!open?(/^https?:/.test(val)?'🔗 มีลิงก์แล้ว':esc(val.length>24?val.slice(0,24)+'…':val)):'', it.due&&!it.done?`📅 ${fmtD(it.due)}`:'', it.assignee&&!open?esc(nm(it.assignee)):'', it.note&&!open?'📝':''].filter(Boolean).join(' · ');
       return `<div class="ostep ${it.done?'on':''} ${it===nextIt?'next':''} ${open?'open':''}"><div class="oh"><input type="checkbox" data-act="toggleItem" data-cl="${cl.id}" data-it="${it.id}" ${it.done?'checked':''}>
         <span class="on2">${ix+1}</span><button class="otg" data-act="oTog" data-it="${it.id}"><b class="${it.done?'strike':''}">${esc(it.text)}</b>${it===nextIt?'<span class="onext">ขั้นถัดไป</span>':''}<span class="oar">${open?'▾':'▸'}</span></button></div>
         ${sub?`<div class="osub">${sub}</div>`:''}
-        ${open?`${ins.length?`<div class="oins">${ins.map(([k,ph])=>`<input data-trk="${k}" value="${esc(getP(t,k)||'')}" placeholder="${esc(ph)}">`).join('')}</div>`:''}${moreDocsHTML(t,ins)}${moreRowsHTML(t,it.k)}${pay?`<div class="osub">${pay}</div>`:''}${it.k==='pay'?`<div class="opay"><label class="upl sm opup">📎 แนบสลิป / หลักฐานโอนเงิน<input type="file" class="payUp" accept="image/*,application/pdf" multiple hidden></label>${payListHTML(c)}</div>`:''}
+        ${open?`${ins.length?`<div class="oins">${ins.map(([k,ph])=>{const inp=`<input data-trk="${k}" ${/(^|\.)(note|eviNote)$/.test(k)?'maxlength="80"':''} value="${esc(getP(t,k)||'')}" placeholder="${esc(ph)}">`;return /(^|\.)(note|eviNote)$/.test(k)?`<label class="onil"><span>📝 ลูกค้าเห็น</span>${inp}</label>`:inp}).join('')}</div>`:''}${moreDocsHTML(t,ins)}${moreRowsHTML(t,it.k)}${pay?`<div class="osub">${pay}</div>`:''}${it.k==='pay'?`<div class="opay"><label class="upl sm opup">📎 แนบสลิป / หลักฐานโอนเงิน<input type="file" class="payUp" accept="image/*,application/pdf" multiple hidden></label>${payListHTML(c)}</div>`:''}
         <div class="ometa"><input type="date" class="itdue ${due}" data-itdue data-cl="${cl.id}" data-it="${it.id}" value="${it.due||''}" title="กำหนดของขั้นนี้"><select data-itemassign data-cl="${cl.id}" data-it="${it.id}">${memberOpts(it.assignee,'ใครทำ?')}</select>
           <button class="sm" data-act="itNote" data-cl="${cl.id}" data-it="${it.id}">📝 ${it.note?'แก้โน้ต':'โน้ตภายใน'}</button></div>
         ${it.note?`<div class="onote">📝 ${linkify(it.note)}</div>`:''}`:''}</div>`}).join('')}
@@ -1136,13 +1138,13 @@ function orderHTML(c){
 }
 /* ➕ หลายพัสดุ (t.ships) / หลายชุดหลักฐาน (t.evis) — เหมือนเอกสารหลายใบ */
 const MORE_ROWS={
-  ship:{arr:'ships',add:'＋ เพิ่มพัสดุอีกกล่อง',f:[['carrier','ขนส่ง EMS / Flash / Kerry'],['no','เลขพัสดุ'],['url','ลิงก์ติดตามพัสดุ']],label:'📦 แก้เลขพัสดุ (กล่องเพิ่ม)'},
-  evi:{arr:'evis',add:'＋ เพิ่มหลักฐานอีกชุด',f:[['inv','เลข INV · ดึงจากแอป Handover'],['url','หรือวางลิงก์ Drive เอง']],label:'📸 แก้หลักฐานการส่ง (ชุดเพิ่ม)'}
+  ship:{arr:'ships',add:'＋ เพิ่มพัสดุอีกกล่อง',f:[['carrier','ขนส่ง EMS / Flash / Kerry'],['no','เลขพัสดุ'],['url','ลิงก์ติดตามพัสดุ'],['note','หมายเหตุที่ลูกค้าเห็น เช่น ตัวสินค้า / Demo']],label:'📦 แก้เลขพัสดุ (กล่องเพิ่ม)'},
+  evi:{arr:'evis',add:'＋ เพิ่มหลักฐานอีกชุด',f:[['inv','เลข INV · ดึงจากแอป Handover'],['url','หรือวางลิงก์ Drive เอง'],['note','หมายเหตุที่ลูกค้าเห็น เช่น ตัวสินค้า / Demo']],label:'📸 แก้หลักฐานการส่ง (ชุดเพิ่ม)'}
 };
 function moreRowsHTML(t,k){
   const M=MORE_ROWS[k]; if(!M) return '';
   const a=Array.isArray(t[M.arr])?t[M.arr]:[];
-  return `<div class="omore">${a.map((x,i)=>`<div class="oins">${M.f.map(([f,ph])=>`<input data-mrow="${k}" data-i="${i}" data-f="${f}" value="${esc(x[f]||'')}" placeholder="${esc(ph)} · ${k==='ship'?'กล่อง':'ชุด'}ที่ ${i+2}">`).join('')}<button class="icon sm" data-act="mrowDel" data-k="${k}" data-i="${i}" title="ลบบรรทัดนี้">✕</button></div>`).join('')}
+  return `<div class="omore">${a.map((x,i)=>`<div class="oins">${M.f.map(([f,ph])=>(()=>{const inp=`<input data-mrow="${k}" data-i="${i}" data-f="${f}" ${f==='note'?'maxlength="80"':''} value="${esc(x[f]||'')}" placeholder="${esc(ph)} · ${k==='ship'?'กล่อง':'ชุด'}ที่ ${i+2}">`;return f==='note'?`<label class="onil"><span>📝 ลูกค้าเห็น</span>${inp}</label>`:inp})()).join('')}<button class="icon sm" data-act="mrowDel" data-k="${k}" data-i="${i}" title="ลบบรรทัดนี้">✕</button></div>`).join('')}
     <button class="sm omadd" data-act="mrowAdd" data-k="${k}">${M.add}</button></div>`;
 }
 function moreDocsHTML(t,ins){

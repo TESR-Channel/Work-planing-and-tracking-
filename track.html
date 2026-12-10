@@ -32,6 +32,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);padding-b
 a{color:inherit}
 :focus-visible{outline:2px solid #C9A84C;outline-offset:2px}
 .mono{font-family:var(--f-mono);font-size:.88em}
+.xnote{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 9px;border-radius:999px;background:var(--crimson-soft);border:1px solid color-mix(in srgb,var(--crimson) 35%,transparent);color:var(--crimson);font-weight:600;font-size:.82em;line-height:1.5;white-space:nowrap}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .bar{background:#0A0A0B;color:#F1EEEF;padding-top:env(safe-area-inset-top,0px)}
 .bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;padding-block:12px}
@@ -185,7 +186,9 @@ function demoData(){const d=n=>{const x=todayD();x.setDate(x.getDate()+n);return
       {label:'จัดส่งแล้ว',desc:'ส่งให้บริษัทขนส่ง ติดตามด้วยเลขพัสดุได้',state:'todo',at:''},{label:'ส่งมอบสำเร็จ',desc:'ได้รับสินค้าและเอกสารครบถ้วน',state:'todo',at:''}],
     note:'สินค้าอยู่ระหว่างนำเข้าจากผู้ผลิต คาดว่าเข้าคลัง TESR ภายใน 10 วัน จากนั้นทดสอบระบบก่อนส่งอีก 2–3 วัน',
     docs:[{label:'ใบเสนอราคา',url:'https://www.flowaccount.com/'},{label:'ใบแจ้งหนี้ / ใบส่งสินค้า',url:''},{label:'ใบเสร็จรับเงิน / ใบกำกับภาษี',url:''}],
-    ship:{carrier:'',no:'',url:''},evidence:'',payments:[{url:'',thumb:'',name:'สลิป',at:d(-7),by:'customer',status:'ok'}],updated:new Date().toISOString()}}
+    ship:{carrier:'EMS',no:'WB648748947TH',url:'https://track.thailandpost.co.th/?trackNumber=WB648748947TH'},
+    ships:[{carrier:'EMS',no:'WB648748947TH',url:'https://track.thailandpost.co.th/?trackNumber=WB648748947TH',note:'ตัวสินค้า'},{carrier:'EMS',no:'WB648724591TH',url:'https://track.thailandpost.co.th/?trackNumber=WB648724591TH',note:'Demo'}],
+    evidence:'https://drive.google.com/',evidences:[{url:'https://drive.google.com/',note:'ตัวสินค้า'},{url:'https://drive.google.com/',note:'Demo'}],payments:[{url:'',thumb:'',name:'สลิป',at:d(-7),by:'customer',status:'ok'}],updated:new Date().toISOString()}}
 
 async function load(key){
   if(DEMO) return demoData();
@@ -224,13 +227,14 @@ function render(o){
     if(o.eta||o.classInfo) ship=`<div class="panel"><h3>รายละเอียดการเรียน</h3><div class="row"><span class="ico">${IC.cal}</span><span class="lbl"><b>${fmt(o.eta)||'จะแจ้งวันเรียน'}</b><small>${esc(o.classInfo)}</small></span></div></div>`;
   }else{
     const ships=Array.isArray(o.ships)&&o.ships.length?o.ships:(o.ship&&o.ship.no?[o.ship]:[]);
-    const evs=Array.isArray(o.evidences)&&o.evidences.length?o.evidences:(o.evidence?[o.evidence]:[]);
+    const evs=(Array.isArray(o.evidences)&&o.evidences.length?o.evidences:(o.evidence?[o.evidence]:[])).map(e=>typeof e==='string'?{url:e,note:''}:(e||{})).filter(e=>e.url);
+    const tag=t=>t?` <span class="xnote">${esc(t)}</span>`:'';   // 📝 หมายเหตุจากพนักงาน เช่น ตัวสินค้า / Demo
     const n=(a,i)=>a.length>1?` (กล่องที่ ${i+1})`:'';
     ship=`<div class="panel"><h3>การจัดส่ง</h3>
-      ${ships.length?ships.map((s,i)=>`<div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>${esc(s.carrier||'ขนส่ง')} · <span class="mono">${esc(s.no)}</span>${n(ships,i)}</b><small>ติดตามสถานะจากบริษัทขนส่ง</small></span>
+      ${ships.length?ships.map((s,i)=>`<div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>${esc(s.carrier||'ขนส่ง')} · <span class="mono">${esc(s.no)}</span>${n(ships,i)}${tag(s.note)}</b><small>ติดตามสถานะจากบริษัทขนส่ง</small></span>
         ${s.url?open_(s.url,'ติดตาม'):`<button class="btn" type="button" data-copy="${esc(s.no)}">คัดลอก</button>`}</div>`).join('')
         :`<div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>ยังไม่มีเลขพัสดุ</b><small>จะแสดงเมื่อส่งสินค้าแล้ว</small></span><span class="pending">รอจัดส่ง</span></div>`}
-      ${evs.length?evs.map((u,i)=>`<div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง${evs.length>1?` (ชุดที่ ${i+1})`:''}</b><small>โฟลเดอร์ Google Drive</small></span>${open_(u,'ดูหลักฐาน')}</div>`).join('')
+      ${evs.length?evs.map((e,i)=>`<div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง${evs.length>1?` (ชุดที่ ${i+1})`:''}${tag(e.note)}</b><small>โฟลเดอร์ Google Drive</small></span>${open_(e.url,'ดูหลักฐาน')}</div>`).join('')
         :`<div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง</b><small>จะแนบหลังตรวจสอบและแพ็กสินค้า</small></span><span class="pending">รอแนบ</span></div>`}</div>`;
   }
   const lock=`<div class="panel lockp"><h3>เอกสาร · การชำระเงิน · การจัดส่ง</h3>

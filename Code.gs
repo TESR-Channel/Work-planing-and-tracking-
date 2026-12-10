@@ -281,7 +281,7 @@ function upload_(r) {
 function removeFile_(id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} return { ok: true }; }
 
 /* ================= 🚚 CUSTOMER TRACKING (หน้า track.html · สาธารณะ · อ่านอย่างเดียว) =================
- * การ์ดที่เปิด "ลิงก์ติดตาม" จะมี c.trk = { on, token, unit, ref, title, customer, eta, note, docs{}, ship{}, inv, evidence, classInfo }
+ * การ์ดที่เปิด "ลิงก์ติดตาม" จะมี c.trk = { on, token, unit, ref, title, customer, eta, note, docs{}, ship{carrier,no,url,note}, ships[], inv, evidence, eviNote, evis[], classInfo }
  * ขั้นที่ลูกค้าเห็น = คอลัมน์ของบอร์ดที่ตั้ง "ชื่อขั้นที่ลูกค้าเห็น" (l.pub) ไว้ · ถ้าบอร์ดยังไม่ตั้งเลย ใช้ชื่อคอลัมน์ทั้งหมด
  * คอลัมน์ที่ไม่มี pub = ขั้นภายใน → ลูกค้าเห็นเป็นขั้นสาธารณะก่อนหน้า
  * ส่งออกเฉพาะข้อมูลสาธารณะ: ไม่มีผู้รับผิดชอบ คอมเมนต์ เช็คลิสต์ ไฟล์แนบ หรือรายละเอียดภายใน
@@ -385,9 +385,9 @@ function track_(r) {
     },
     evidence: unit === 'academy' ? '' : (okUrl_(t.evidence) || findHandover_(t.inv)),
     ships: unit === 'academy' ? [] : [t.ship || {}].concat(Array.isArray(t.ships) ? t.ships : []).slice(0, 30)   // 📦 หลายกล่อง
-      .map(s => ({ carrier: str_(s && s.carrier, 60), no: str_(s && s.no, 60), url: okUrl_(s && s.url) })).filter(s => s.no),
-    evidences: unit === 'academy' ? [] : [{ url: t.evidence, inv: t.inv }].concat(Array.isArray(t.evis) ? t.evis : []).slice(0, 30)   // 📸 หลายชุด
-      .map(e => okUrl_(e && e.url) || findHandover_(e && e.inv)).filter(Boolean),
+      .map(s => ({ carrier: str_(s && s.carrier, 60), no: str_(s && s.no, 60), url: okUrl_(s && s.url), note: str_(s && s.note, 80) })).filter(s => s.no),
+    evidences: unit === 'academy' ? [] : [{ url: t.evidence, inv: t.inv, note: t.eviNote }].concat(Array.isArray(t.evis) ? t.evis : []).slice(0, 30)   // 📸 หลายชุด
+      .map(e => ({ url: okUrl_(e && e.url) || findHandover_(e && e.inv), note: str_(e && e.note, 80) })).filter(e => e.url),   // 📝 note = หมายเหตุที่ลูกค้าเห็น (ตัวสินค้า / Demo …)
     lists: (Array.isArray(c.checklists) ? c.checklists : []).filter(x => x && x.pub && !x.order).slice(0, 10)   // เช็คลิสต์ที่ทีมกด "👁 ลูกค้าเห็น"
       .map(x => ({ title: str_(x.title, 80), items: (Array.isArray(x.items) ? x.items : []).slice(0, 100).map(it => ({ t: str_(it && it.text, 160), d: !!(it && it.done) })) })),
     payments: readTable_('payments').filter(p => p.card_id === c.id)
