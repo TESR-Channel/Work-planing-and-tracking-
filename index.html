@@ -732,7 +732,7 @@ const T = { mrows:'tb_members', boards:'tb_boards', lists:'tb_lists', cards:'tb_
 const KEYS = Object.keys(T);
 const LS_DATA='tesrboard_demo_v2', LS_CFG='tesrboard_cfg', LS_SES='tesrboard_session', LS_BOARD='tesrboard_board', LS_THEME='tesrboard_theme';
 const PALETTE=['#d71f33','#d4a72c','#2fbf71','#3b82f6','#a855f7','#ec4899','#14b8a6','#f97316','#64748b','#84cc16'];
-const APP_VER='v3.21'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
+const APP_VER='v3.22'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
 const PRIO={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วนมาก'};
 /* 🚚 ลิงก์ติดตามสำหรับลูกค้า (หน้า track.html) — ต้องตรงกับ TRK_DOCS ใน Code.gs */
 const TRK_UNITS={shop:'TESR Shop',academy:'TESR Academy',logistics:'TESR Logistics'};
@@ -1095,8 +1095,8 @@ const ostep=(c,k)=>OS[k];
 const ocl=c=>(c.checklists||[]).find(x=>x.order);
 function ostepFilled(c,k){ const t=c.trk||{};
   if(k==='pay') return (S.payments||[]).some(p=>p.card_id===c.id&&p.status==='ok');
-  if(k==='ship') return !!String(getP(t,'ship.no')||'').trim();
-  if(k==='evi') return !!String(t.inv||t.evidence||'').trim();
+  if(k==='ship') return !!String(getP(t,'ship.no')||'').trim()||(t.ships||[]).some(x=>String(x.no||'').trim());
+  if(k==='evi') return !!String(t.inv||t.evidence||'').trim()||(t.evis||[]).some(x=>String(x.inv||x.url||'').trim());
   const st=ostep(c,k); if(!st) return false;
   return st[2].some(([f])=>String(getP(t,f)||'').trim())||(t.docs?.more||[]).some(m=>String(m.url||'').trim()&&st[2].some(([f])=>f==='docs.'+m.k));
 }
@@ -1128,11 +1128,22 @@ function orderHTML(c){
       return `<div class="ostep ${it.done?'on':''} ${it===nextIt?'next':''} ${open?'open':''}"><div class="oh"><input type="checkbox" data-act="toggleItem" data-cl="${cl.id}" data-it="${it.id}" ${it.done?'checked':''}>
         <span class="on2">${ix+1}</span><button class="otg" data-act="oTog" data-it="${it.id}"><b class="${it.done?'strike':''}">${esc(it.text)}</b>${it===nextIt?'<span class="onext">ขั้นถัดไป</span>':''}<span class="oar">${open?'▾':'▸'}</span></button></div>
         ${sub?`<div class="osub">${sub}</div>`:''}
-        ${open?`${ins.length?`<div class="oins">${ins.map(([k,ph])=>`<input data-trk="${k}" value="${esc(getP(t,k)||'')}" placeholder="${esc(ph)}">`).join('')}</div>`:''}${moreDocsHTML(t,ins)}${pay?`<div class="osub">${pay}</div>`:''}${it.k==='pay'?`<div class="opay"><label class="upl sm opup">📎 แนบสลิป / หลักฐานโอนเงิน<input type="file" class="payUp" accept="image/*,application/pdf" multiple hidden></label>${payListHTML(c)}</div>`:''}
+        ${open?`${ins.length?`<div class="oins">${ins.map(([k,ph])=>`<input data-trk="${k}" value="${esc(getP(t,k)||'')}" placeholder="${esc(ph)}">`).join('')}</div>`:''}${moreDocsHTML(t,ins)}${moreRowsHTML(t,it.k)}${pay?`<div class="osub">${pay}</div>`:''}${it.k==='pay'?`<div class="opay"><label class="upl sm opup">📎 แนบสลิป / หลักฐานโอนเงิน<input type="file" class="payUp" accept="image/*,application/pdf" multiple hidden></label>${payListHTML(c)}</div>`:''}
         <div class="ometa"><input type="date" class="itdue ${due}" data-itdue data-cl="${cl.id}" data-it="${it.id}" value="${it.due||''}" title="กำหนดของขั้นนี้"><select data-itemassign data-cl="${cl.id}" data-it="${it.id}">${memberOpts(it.assignee,'ใครทำ?')}</select>
           <button class="sm" data-act="itNote" data-cl="${cl.id}" data-it="${it.id}">📝 ${it.note?'แก้โน้ต':'โน้ตภายใน'}</button></div>
         ${it.note?`<div class="onote">📝 ${linkify(it.note)}</div>`:''}`:''}</div>`}).join('')}
   </div>`;
+}
+/* ➕ หลายพัสดุ (t.ships) / หลายชุดหลักฐาน (t.evis) — เหมือนเอกสารหลายใบ */
+const MORE_ROWS={
+  ship:{arr:'ships',add:'＋ เพิ่มพัสดุอีกกล่อง',f:[['carrier','ขนส่ง EMS / Flash / Kerry'],['no','เลขพัสดุ'],['url','ลิงก์ติดตามพัสดุ']],label:'📦 แก้เลขพัสดุ (กล่องเพิ่ม)'},
+  evi:{arr:'evis',add:'＋ เพิ่มหลักฐานอีกชุด',f:[['inv','เลข INV · ดึงจากแอป Handover'],['url','หรือวางลิงก์ Drive เอง']],label:'📸 แก้หลักฐานการส่ง (ชุดเพิ่ม)'}
+};
+function moreRowsHTML(t,k){
+  const M=MORE_ROWS[k]; if(!M) return '';
+  const a=Array.isArray(t[M.arr])?t[M.arr]:[];
+  return `<div class="omore">${a.map((x,i)=>`<div class="oins">${M.f.map(([f,ph])=>`<input data-mrow="${k}" data-i="${i}" data-f="${f}" value="${esc(x[f]||'')}" placeholder="${esc(ph)} · ${k==='ship'?'กล่อง':'ชุด'}ที่ ${i+2}">`).join('')}<button class="icon sm" data-act="mrowDel" data-k="${k}" data-i="${i}" title="ลบบรรทัดนี้">✕</button></div>`).join('')}
+    <button class="sm omadd" data-act="mrowAdd" data-k="${k}">${M.add}</button></div>`;
 }
 function moreDocsHTML(t,ins){
   const ks=ins.map(([k])=>k.split('.')[1]).filter(k=>DOC_MORE_K.includes(k)); if(!ks.length) return '';
@@ -1830,6 +1841,7 @@ function renderCardModal(){
   if($('#cSize'))$('#cSize').onchange=e=>{c.size=e.target.value;saveCard(c,'ขนาดงาน → '+SIZES[c.size].label+' ('+SIZES[c.size].pts+' แต้ม)').then(renderCardModal)};
   $('#cFile').onchange=e=>uploadFiles(c.id,[...e.target.files]);
   $$('.payUp').forEach(el=>el.onchange=e=>uploadPays(c,[...e.target.files]));
+  $$('[data-mrow]').forEach(el=>el.onchange=()=>{const M=MORE_ROWS[el.dataset.mrow],a=c.trk[M.arr]||(c.trk[M.arr]=[]),x=a[+el.dataset.i];if(!x)return;x[el.dataset.f]=el.value.trim();trkSync(c);saveCard(c,M.label);renderCardModal()});
   $$('[data-dmu]').forEach(el=>el.onchange=()=>{const m=docMore(c.trk)[+el.dataset.dmu];if(!m)return;m.url=el.value.trim();saveCard(c,'🧾 แก้ลิงก์'+DOC_MORE_L[m.k]+' (เพิ่มเติม)')});
   $$('[data-dmk]').forEach(el=>el.onchange=()=>{const m=docMore(c.trk)[+el.dataset.dmk];if(!m)return;m.k=el.value;saveCard(c);renderCardModal()});
   $$('[data-trk]').forEach(el=>el.onchange=()=>{const k=el.dataset.trk;setP(c.trk,k,el.value.trim());if(/^docs\./.test(k))splitDocs(c.trk,k);saveCard(c,k==='unit'?'🚚 หน่วยธุรกิจ → '+TRK_UNITS[el.value]:k==='credit'?'💳 เงื่อนไขชำระ → '+(el.value?'ลูกค้าเครดิต':'ชำระก่อนส่ง'):null);if(['unit','credit','eta','tax','phone','customer','title','ref','int.paid','int.used','inv','evidence','classInfo'].includes(k)||/^(docs|ship)\./.test(k))renderCardModal()});
@@ -2164,6 +2176,8 @@ async function act(a,d={}){
       for(const x of n)await store.remove('cards',x.id);await store.remove('lists',l.id);closeModal();scheduleRender();break}
     case 'toggleAssignee':{const i=c.assignees.indexOf(d.id);i>=0?c.assignees.splice(i,1):c.assignees.push(d.id);await saveCard(c,(i>=0?'เอาออก ':'มอบหมายให้ ')+member(d.id).name);renderCardModal();break}
     case 'tplSave': if(c) await tplSave(c,d.cl); break;
+    case 'mrowAdd':{ if(!c?.trk) return; const M=MORE_ROWS[d.k]; (c.trk[M.arr]||(c.trk[M.arr]=[])).push({}); renderCardModal(); const ins=$$(`[data-mrow="${d.k}"]`); ins[ins.length-M.f.length]?.focus(); break }
+    case 'mrowDel':{ if(!c?.trk) return; const M=MORE_ROWS[d.k], a=c.trk[M.arr]||[], x=a[+d.i]; if(!x) return; if(Object.values(x).some(v=>v)&&!confirm('ลบบรรทัดนี้?')) return; a.splice(+d.i,1); trkSync(c); await saveCard(c,M.label.replace('แก้','ลบ')); renderCardModal(); break }
     case 'docMoreAdd':{ if(!c?.trk) return; docMore(c.trk).push({k:d.k,url:''}); renderCardModal(); const ins=$$('[data-dmu]'); ins[ins.length-1]?.focus(); break }
     case 'docMoreDel':{ if(!c?.trk) return; const a=docMore(c.trk), m=a[+d.i]; if(!m) return; if(m.url&&!confirm('ลบลิงก์นี้?')) return; a.splice(+d.i,1); await saveCard(c,'🧾 ลบลิงก์'+DOC_MORE_L[m.k]+' (เพิ่มเติม)'); renderCardModal(); break }
     case 'tplPick': openTplPop($('[data-act=tplPick]')); break;

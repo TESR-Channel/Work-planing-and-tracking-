@@ -384,6 +384,10 @@ function track_(r) {
       carrier: str_(t.ship && t.ship.carrier, 60), no: str_(t.ship && t.ship.no, 60), url: okUrl_(t.ship && t.ship.url)
     },
     evidence: unit === 'academy' ? '' : (okUrl_(t.evidence) || findHandover_(t.inv)),
+    ships: unit === 'academy' ? [] : [t.ship || {}].concat(Array.isArray(t.ships) ? t.ships : []).slice(0, 30)   // 📦 หลายกล่อง
+      .map(s => ({ carrier: str_(s && s.carrier, 60), no: str_(s && s.no, 60), url: okUrl_(s && s.url) })).filter(s => s.no),
+    evidences: unit === 'academy' ? [] : [{ url: t.evidence, inv: t.inv }].concat(Array.isArray(t.evis) ? t.evis : []).slice(0, 30)   // 📸 หลายชุด
+      .map(e => okUrl_(e && e.url) || findHandover_(e && e.inv)).filter(Boolean),
     lists: (Array.isArray(c.checklists) ? c.checklists : []).filter(x => x && x.pub && !x.order).slice(0, 10)   // เช็คลิสต์ที่ทีมกด "👁 ลูกค้าเห็น"
       .map(x => ({ title: str_(x.title, 80), items: (Array.isArray(x.items) ? x.items : []).slice(0, 100).map(it => ({ t: str_(it && it.text, 160), d: !!(it && it.done) })) })),
     payments: readTable_('payments').filter(p => p.card_id === c.id)

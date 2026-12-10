@@ -223,11 +223,15 @@ function render(o){
   if(academy){
     if(o.eta||o.classInfo) ship=`<div class="panel"><h3>รายละเอียดการเรียน</h3><div class="row"><span class="ico">${IC.cal}</span><span class="lbl"><b>${fmt(o.eta)||'จะแจ้งวันเรียน'}</b><small>${esc(o.classInfo)}</small></span></div></div>`;
   }else{
-    const s=o.ship||{};
+    const ships=Array.isArray(o.ships)&&o.ships.length?o.ships:(o.ship&&o.ship.no?[o.ship]:[]);
+    const evs=Array.isArray(o.evidences)&&o.evidences.length?o.evidences:(o.evidence?[o.evidence]:[]);
+    const n=(a,i)=>a.length>1?` (กล่องที่ ${i+1})`:'';
     ship=`<div class="panel"><h3>การจัดส่ง</h3>
-      <div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>${s.no?esc(s.carrier||'ขนส่ง')+' · <span class="mono">'+esc(s.no)+'</span>':'ยังไม่มีเลขพัสดุ'}</b><small>${s.no?'ติดตามสถานะจากบริษัทขนส่ง':'จะแสดงเมื่อส่งสินค้าแล้ว'}</small></span>
-        ${s.no?(s.url?open_(s.url,'ติดตาม'):`<button class="btn" type="button" data-copy="${esc(s.no)}">คัดลอก</button>`):'<span class="pending">รอจัดส่ง</span>'}</div>
-      <div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง</b><small>${o.evidence?'โฟลเดอร์ Google Drive':'จะแนบหลังตรวจสอบและแพ็กสินค้า'}</small></span>${o.evidence?open_(o.evidence,'ดูหลักฐาน'):'<span class="pending">รอแนบ</span>'}</div></div>`;
+      ${ships.length?ships.map((s,i)=>`<div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>${esc(s.carrier||'ขนส่ง')} · <span class="mono">${esc(s.no)}</span>${n(ships,i)}</b><small>ติดตามสถานะจากบริษัทขนส่ง</small></span>
+        ${s.url?open_(s.url,'ติดตาม'):`<button class="btn" type="button" data-copy="${esc(s.no)}">คัดลอก</button>`}</div>`).join('')
+        :`<div class="row"><span class="ico">${IC.truck}</span><span class="lbl"><b>ยังไม่มีเลขพัสดุ</b><small>จะแสดงเมื่อส่งสินค้าแล้ว</small></span><span class="pending">รอจัดส่ง</span></div>`}
+      ${evs.length?evs.map((u,i)=>`<div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง${evs.length>1?` (ชุดที่ ${i+1})`:''}</b><small>โฟลเดอร์ Google Drive</small></span>${open_(u,'ดูหลักฐาน')}</div>`).join('')
+        :`<div class="row"><span class="ico">${IC.cam}</span><span class="lbl"><b>รูปและวิดีโอหลักฐานการส่ง</b><small>จะแนบหลังตรวจสอบและแพ็กสินค้า</small></span><span class="pending">รอแนบ</span></div>`}</div>`;
   }
   const lock=`<div class="panel lockp"><h3>เอกสาร · การชำระเงิน · การจัดส่ง</h3>
     <p>🔒 ยืนยันตัวตนเพื่อดูเอกสาร หลักฐานการชำระเงิน เลขพัสดุ และหลักฐานการส่ง กรอกเลขประจำตัวผู้เสียภาษีหรือเบอร์โทรที่ให้ไว้กับ TESR</p>
