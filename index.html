@@ -387,6 +387,7 @@ th{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:1px;background:
 .oins{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 28px}.oins input{flex:1 1 200px;min-width:0}
 .onil{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;margin:0}.omore .onil{flex:1 1 calc(100% - 46px)}
 .onil span{flex:none;font-size:12px;font-weight:600;color:var(--gold);white-space:nowrap}.onil input{flex:1 1 auto;min-width:0;border-style:dashed}
+.omore .omfile{display:inline-flex;align-items:center;gap:4px;margin-left:6px;cursor:pointer;padding:4px 10px;border:1px dashed var(--gold);border-radius:8px;color:var(--gold);font-size:12px;font-weight:600;background:transparent;line-height:1.4}.omore .omfile.hov{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,transparent)}
 .omore .oins select{flex:0 0 auto;max-width:170px}.omore .oins input{flex:1 1 220px}.omore .omadd{margin:6px 0 0 28px;border-style:dashed}
 .ometa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0 28px}.ometa select{max-width:130px;font-size:12px;padding:2px 4px}
 .onote{margin:6px 0 0 28px;font-size:13px;color:var(--gold);word-break:break-word}.ostep>.muted{margin:4px 0 0 28px;font-size:12px}
@@ -734,7 +735,7 @@ const T = { mrows:'tb_members', boards:'tb_boards', lists:'tb_lists', cards:'tb_
 const KEYS = Object.keys(T);
 const LS_DATA='tesrboard_demo_v2', LS_CFG='tesrboard_cfg', LS_SES='tesrboard_session', LS_BOARD='tesrboard_board', LS_THEME='tesrboard_theme';
 const PALETTE=['#d71f33','#d4a72c','#2fbf71','#3b82f6','#a855f7','#ec4899','#14b8a6','#f97316','#64748b','#84cc16'];
-const APP_VER='v3.23'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
+const APP_VER='v3.24'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
 const PRIO={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วนมาก'};
 /* 🚚 ลิงก์ติดตามสำหรับลูกค้า (หน้า track.html) — ต้องตรงกับ TRK_DOCS ใน Code.gs */
 const TRK_UNITS={shop:'TESR Shop',academy:'TESR Academy',logistics:'TESR Logistics'};
@@ -1153,7 +1154,23 @@ function moreDocsHTML(t,ins){
   const cnt={}; ks.forEach(k=>cnt[k]=String(t.docs?.[k]||'').trim()?1:0);
   return `<div class="omore">${more.map(m=>{cnt[m.k]=(cnt[m.k]||0)+1;
     return `<div class="oins">${ks.length>1?`<select data-dmk="${m.i}">${ks.map(k=>`<option value="${k}" ${k===m.k?'selected':''}>${DOC_MORE_L[k]}</option>`).join('')}</select>`:''}<input data-dmu="${m.i}" value="${esc(m.url||'')}" placeholder="ลิงก์${DOC_MORE_L[m.k]} ใบที่ ${cnt[m.k]}${m.k==='po'?' (ภายใน ลูกค้าไม่เห็น)':m.k==='guide'?'':' (FlowAccount)'}"><button class="icon sm" data-act="docMoreDel" data-i="${m.i}" title="ลบบรรทัดนี้">✕</button></div>`}).join('')}
-    <button class="sm omadd" data-act="docMoreAdd" data-k="${ks[ks.length-1]}" title="เพิ่มเอกสารได้ไม่จำกัด เช่น ใบเสนอราคา 5 ใบ ใบเสร็จ 2 ใบ">＋ เพิ่ม${ks.length>2?'เอกสาร':ks.map(k=>DOC_MORE_L[k].replace(' / ใบวางบิล','').replace(' / เอกสารประกอบ','')).join(' / ')}อีกใบ</button></div>`;
+    <button class="sm omadd" data-act="docMoreAdd" data-k="${ks[ks.length-1]}" title="เพิ่มเอกสารได้ไม่จำกัด เช่น ใบเสนอราคา 5 ใบ ใบเสร็จ 2 ใบ">＋ เพิ่ม${ks.length>2?'เอกสาร':ks.map(k=>DOC_MORE_L[k].replace(' / ใบวางบิล','').replace(' / เอกสารประกอบ','')).join(' / ')}อีกใบ</button>
+    <label class="sm omadd omfile" title="แนบไฟล์ PDF / รูป จากเครื่อง — อัปโหลดเข้า Google Drive แล้วใส่ลิงก์ให้เอง (ลากไฟล์มาวางที่ปุ่มนี้ก็ได้)">📎 แนบไฟล์ PDF / รูป<input type="file" class="docUp" data-k="${ks[0]}" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" multiple hidden></label></div>`;
+}
+/* 📎 แนบไฟล์เอกสาร (เช่น PO ที่ลูกค้าส่งมาเป็น PDF) → Drive → ใส่ลิงก์ในช่องแรกที่ว่าง หรือเพิ่มเป็นใบถัดไป */
+async function uploadDocFiles(c,k,files){
+  files=[...files].filter(f=>f&&f.size>0); if(!files.length||!c?.trk) return;
+  let ok=0;
+  for(const [i,f] of files.entries()){
+    try{
+      toast(`⬆ กำลังอัปโหลด ${files.length>1?`(${i+1}/${files.length}) `:''}${f.name}`);
+      const r=await store.upload(f), t=c.trk; t.docs=t.docs||{};
+      if(!String(t.docs[k]||'').trim()) t.docs[k]=r.url; else docMore(t).push({k,url:r.url,name:f.name});
+      ok++;
+    }catch(err){toast('อัปโหลดไม่สำเร็จ: '+(err.message||err))}
+  }
+  if(ok){ trkSync(c); await saveCard(c,`📎 แนบไฟล์${DOC_MORE_L[k]} ${ok} ไฟล์`); toast(`✅ แนบ${DOC_MORE_L[k]} ${ok} ไฟล์แล้ว`) }
+  renderCardModal(); scheduleRender();
 }
 function trkNew(c,extra={}){ // ค่าเริ่มต้นตอนเปิดลิงก์ติดตาม
   const bn=S.boards.find(b=>b.id===c.board_id)?.name||'',ref=(c.title.match(/\b(QT|INV|IV|RE|RC|PO|AC)[-\s]?\d{3,}\b/i)||[''])[0].replace(/\s/g,'').toUpperCase();
@@ -1843,6 +1860,9 @@ function renderCardModal(){
   if($('#cSize'))$('#cSize').onchange=e=>{c.size=e.target.value;saveCard(c,'ขนาดงาน → '+SIZES[c.size].label+' ('+SIZES[c.size].pts+' แต้ม)').then(renderCardModal)};
   $('#cFile').onchange=e=>uploadFiles(c.id,[...e.target.files]);
   $$('.payUp').forEach(el=>el.onchange=e=>uploadPays(c,[...e.target.files]));
+  $$('.docUp').forEach(el=>{ el.onchange=e=>uploadDocFiles(c,el.dataset.k,[...e.target.files]);
+    const lb=el.closest('label'); lb.ondragover=e=>{e.preventDefault();e.stopPropagation();lb.classList.add('hov')}; lb.ondragleave=()=>lb.classList.remove('hov');
+    lb.ondrop=e=>{e.preventDefault();e.stopPropagation();lb.classList.remove('hov');uploadDocFiles(c,el.dataset.k,[...(e.dataTransfer?.files||[])])} });
   $$('[data-mrow]').forEach(el=>el.onchange=()=>{const M=MORE_ROWS[el.dataset.mrow],a=c.trk[M.arr]||(c.trk[M.arr]=[]),x=a[+el.dataset.i];if(!x)return;x[el.dataset.f]=el.value.trim();trkSync(c);saveCard(c,M.label);renderCardModal()});
   $$('[data-dmu]').forEach(el=>el.onchange=()=>{const m=docMore(c.trk)[+el.dataset.dmu];if(!m)return;m.url=el.value.trim();saveCard(c,'🧾 แก้ลิงก์'+DOC_MORE_L[m.k]+' (เพิ่มเติม)')});
   $$('[data-dmk]').forEach(el=>el.onchange=()=>{const m=docMore(c.trk)[+el.dataset.dmk];if(!m)return;m.k=el.value;saveCard(c);renderCardModal()});
