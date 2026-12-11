@@ -644,6 +644,12 @@ button.lstat{cursor:pointer;transition:filter .15s,transform .15s}button.lstat:h
 /* 🖱 เลื่อนบอร์ด: ลูกกลิ้ง = ซ้าย/ขวา · คลิกค้างที่ว่างแล้วลาก · ปุ่มกลาง = เลื่อนอัตโนมัติ · iPad ลากที่ว่าง */
 .board{cursor:grab;overscroll-behavior-x:contain}
 .board .card,.board button,.board input,.board select,.board a,.board .lhead{cursor:auto}
+.board .list.own>.lhead{cursor:grab}.board .list.own>.lhead:active{cursor:grabbing}
+.lgrip{display:none;flex:none;color:var(--mut);font-size:14px;letter-spacing:-2px;line-height:1;padding:2px 2px 2px 0;opacity:.55;cursor:grab;user-select:none}
+.list.own>.lhead .lgrip{display:inline-block}.list.own>.lhead:hover .lgrip{opacity:1;color:var(--gold)}
+.list.ghost{opacity:.35;outline:2px dashed var(--gold);outline-offset:-2px}
+.list.chosen{box-shadow:0 0 0 2px var(--gold),0 18px 40px rgba(0,0,0,.45)}
+.lstat.empty{pointer-events:none}.lhead:hover .lstat.empty{pointer-events:auto}
 .board .card{cursor:pointer}.board button{cursor:pointer}
 .board.panning,.board.panning *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 @media (min-width:701px){.board,.board .list,.board .cards,.board .card{touch-action:pan-y}}
@@ -735,7 +741,7 @@ const T = { mrows:'tb_members', boards:'tb_boards', lists:'tb_lists', cards:'tb_
 const KEYS = Object.keys(T);
 const LS_DATA='tesrboard_demo_v2', LS_CFG='tesrboard_cfg', LS_SES='tesrboard_session', LS_BOARD='tesrboard_board', LS_THEME='tesrboard_theme';
 const PALETTE=['#d71f33','#d4a72c','#2fbf71','#3b82f6','#a855f7','#ec4899','#14b8a6','#f97316','#64748b','#84cc16'];
-const APP_VER='v3.24'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
+const APP_VER='v3.25'; // เพิ่มเลขทุกครั้งที่อัปเดตหน้าเว็บ · ดูที่มุมโลโก้ว่าเครื่องโหลดเวอร์ชันใหม่แล้ว
 const PRIO={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วนมาก'};
 /* 🚚 ลิงก์ติดตามสำหรับลูกค้า (หน้า track.html) — ต้องตรงกับ TRK_DOCS ใน Code.gs */
 const TRK_UNITS={shop:'TESR Shop',academy:'TESR Academy',logistics:'TESR Logistics'};
@@ -1273,13 +1279,13 @@ function renderBoard(){
     const lc=lcolor(l);
     const ed=canL(l), ow=l.owner&&member(l.owner);
     return `<section class="list ${l.is_done?'done':''} ${lc?'tinted':''} ${ed?'own':''}" data-id="${l.id}" ${lc?`style="--lc:${lc}"`:''}>
-      <div class="lhead"><span class="lname ${ed?'editable':''}" data-lid="${l.id}" ${ed?'title="ดับเบิลคลิก (หรือกด ✏️) เพื่อเปลี่ยนชื่อ"':''}>${esc(l.name)}</span>${ow?`<span class="lown" title="ลิสต์ส่วนตัวของ ${esc(ow.name)}">👤 ${esc(ow.name.split(' ')[0])}</span>`:''}${ed?`<button class="icon ren" data-act="renameList" data-id="${l.id}" title="เปลี่ยนชื่อคอลัมน์">✏️</button>`:''}${l.pub?`<span class="lpub" title="ลูกค้าเห็นเป็น: ${esc(l.pub)}">👁</span>`:''}${lstatChip(l)}<span class="cnt">${cs.length}</span>${ed?`<button class="icon" data-act="listMenu" data-id="${l.id}">⋯</button>`:''}</div>
+      <div class="lhead" ${ed?'title="ลากหัวคอลัมน์ (⋮⋮) ไปซ้าย/ขวา เพื่อสลับตำแหน่ง"':''}><span class="lgrip" aria-hidden="true">⋮⋮</span><span class="lname ${ed?'editable':''}" data-lid="${l.id}" ${ed?'title="ดับเบิลคลิก (หรือกด ✏️) เพื่อเปลี่ยนชื่อ"':''}>${esc(l.name)}</span>${ow?`<span class="lown" title="ลิสต์ส่วนตัวของ ${esc(ow.name)}">👤 ${esc(ow.name.split(' ')[0])}</span>`:''}${ed?`<button class="icon ren" data-act="renameList" data-id="${l.id}" title="เปลี่ยนชื่อคอลัมน์">✏️</button>`:''}${l.pub?`<span class="lpub" title="ลูกค้าเห็นเป็น: ${esc(l.pub)}">👁</span>`:''}${lstatChip(l)}<span class="cnt">${cs.length}</span>${ed?`<button class="icon" data-act="listMenu" data-id="${l.id}">⋯</button>`:''}</div>
       <div class="cards" data-list="${l.id}">${cs.map(cardHTML).join('')}</div>
       <button class="addcard" data-act="addCard" data-id="${l.id}">+ เพิ่มการ์ด</button>${waitN?`<button class="archbtn" data-act="archList" data-id="${l.id}" title="ตรวจรับงานในคอลัมน์นี้ → เก็บออกจากบอร์ด + บันทึกแต้ม">📦 ตรวจรับ & Archive ทั้งคอลัมน์ (${waitN})</button>`:''}</section>`}).join('')}
     ${session?`<div class="addlist"><button data-act="addList">+ เพิ่มลิสต์</button><button data-act="archView" style="margin-top:8px">📦 คลังงาน Archive (${S.cards.filter(c=>isArch(c)&&c.board_id===ui.board).length})</button></div>`:''}</div>`;
   const opt={animation:150,delay:180,delayOnTouchOnly:true,ghostClass:'ghost',chosenClass:'chosen',onStart:()=>ui.dragging=true};
   $$('.cards').forEach(el=>Sortable.create(el,{...opt,group:'cards',onEnd:onCardDrop}));
-  Sortable.create($('#boardEl'),{...opt,handle:'.lhead',draggable:isAdmin()?'.list':'.list.own',filter:'input,.ren,.lstat',preventOnFilter:false,onEnd:onListDrop});
+  Sortable.create($('#boardEl'),{...opt,handle:'.lhead',draggable:isAdmin()?'.list':'.list.own',filter:'input,.icon,.ren,.lstat:not(.empty)',preventOnFilter:false,direction:'horizontal',scroll:true,scrollSensitivity:120,scrollSpeed:18,forceAutoScrollFallback:true,swapThreshold:.6,onEnd:onListDrop});
   $$('.lname.editable').forEach(el=>el.ondblclick=()=>renameListInline(el.dataset.lid));
   const nb=$('#boardEl'); if(keep){ nb.scrollLeft=keep.x; nb.querySelectorAll('.cards').forEach(e=>{if(keep.y[e.dataset.list])e.scrollTop=keep.y[e.dataset.list]}) }
   initBoardNav(nb);
