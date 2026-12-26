@@ -59,6 +59,8 @@ function doPost(e) {
     if (req.action === 'login') return out_(login_(req.user, req.pass, req.remember));
     const u = verify_(req.token);
     if (!u) return out_({ error: 'auth' });
+    // พนักงานที่ถูกปิดใช้งานในระบบลงเวลา (active = FALSE) → session เดิมใช้ต่อไม่ได้ทันที (เช็คจากรายชื่อที่แคช 5 นาที)
+    if (u.id !== 'admin' && !getStaff_().some(s => s.id === u.id && s.active)) return out_({ error: 'auth' });
     switch (req.action) {
       case 'load':       return out_(loadAll_());
       case 'ver':        return out_({ ver: ver_() });
